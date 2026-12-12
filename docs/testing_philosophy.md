@@ -18,7 +18,7 @@ on `src/`, set in `pyproject.toml`).
 - **Protocol integration**: `bond_api.discovery.load_provider` /
   `discover` and `GadgetRegistry` binding are exercised against the real film
   slug, proving the orchestrator can discover this package.
-- **Manuscript hygiene**: a live cross-reference test scans `manuscript/[0-9]*.md`
+- **Manuscript hygiene**: a live cross-reference test scans `docs/manuscript/[0-9]*.md`
   and fails if any `{{TOKEN}}` is not produced by `generate_variables()`;
   `resolve_manuscript_tree` is tested strict and non-strict; and
   `check_demo_completeness` is tested against real demo results with keys

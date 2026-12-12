@@ -60,10 +60,10 @@ src/no_time_to_die/        pure domain core + mission adapter + token hydration
   delivery_forensics.py    vesper trace-detection forensics
   demo.py                  canonical deterministic demonstration (shared inputs)
   mission.py               MissionProvider adapter (bond-api)
-  manuscript_variables.py  {{TOKEN}} hydration from manuscript/config.yaml
+  manuscript_variables.py  {{TOKEN}} hydration from docs/manuscript/config.yaml
   figures/plots.py         deterministic figure rendering
 scripts/                   thin per-phase CLIs (brief/recon/plan/execute/debrief)
-manuscript/                prose sections + config + bibliography
+docs/manuscript/            prose sections + config + bibliography
 tests/                     zero-mock real-data suite
 ```
 
@@ -142,7 +142,8 @@ interpreter render byte-identical artifacts.
   [`architecture.md`](docs/architecture.md) (layer contract + protocol
   mapping), [`testing_philosophy.md`](docs/testing_philosophy.md) (zero-mock
   doctrine).
-- [`manuscript/`](manuscript/) — prose + config.
+- [`docs/README.md`](docs/README.md) — the documentation index.
+- [`docs/manuscript/`](docs/manuscript/) — prose + config.
 - [`data/claim_ledger.yaml`](data/claim_ledger.yaml) — every numeric constant
   the demonstration consumes, each marked `synthetic: true` (invented here) or
   `synthetic: false` (a commonly-cited order-of-magnitude figure carried without

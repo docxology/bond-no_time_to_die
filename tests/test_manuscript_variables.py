@@ -19,7 +19,7 @@ from no_time_to_die.manuscript_variables import (
 )
 
 _PKG = Path(__file__).resolve().parents[1]
-_MANUSCRIPT = _PKG / "manuscript"
+_MANUSCRIPT = _PKG / "docs" / "manuscript"
 
 _TOKEN_RE = re.compile(r"\{\{([A-Z0-9_]+)\}\}")
 

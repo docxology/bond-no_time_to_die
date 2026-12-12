@@ -25,8 +25,8 @@ business logic lives in `src/`. Never put math in a script.
 
 ## R4 — Live metrics, never hand-authored
 
-Every numeric value in `manuscript/[0-9]*.md` must be a `{{TOKEN}}` resolved by
-`src/no_time_to_die/manuscript_variables.py` from `manuscript/config.yaml` and
+Every numeric value in `docs/manuscript/[0-9]*.md` must be a `{{TOKEN}}` resolved by
+`src/no_time_to_die/manuscript_variables.py` from `docs/manuscript/config.yaml` and
 the shared `demo.py` result. Hardcoding a number that changes when config or
 code changes is the primary manuscript-drift bug.
 

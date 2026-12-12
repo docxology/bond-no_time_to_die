@@ -36,7 +36,7 @@ figure_expectations:
   - detection_confidence.png
 
 table_expectations:
-  - Three conditions in manuscript/05_experimental_setup.md
+  - Three conditions in docs/manuscript/05_experimental_setup.md
 
 baseline:
   - "Deterministic seed = 11, canonical demo.py, no random draws"

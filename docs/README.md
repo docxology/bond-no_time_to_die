@@ -21,6 +21,14 @@ Technical rulebook for agents and developers working inside the
 2. `architecture.md` — layer boundaries before touching any file.
 3. `testing_philosophy.md` — zero-mock constraint before writing tests.
 
+## Manuscript
+
+Prose, paper metadata, and bibliography live in
+[`manuscript/`](manuscript/README.md); its
+[`AGENTS.md`](manuscript/AGENTS.md) carries the token and figure protocols, and
+[`MANUSCRIPT_STATUS.md`](manuscript/MANUSCRIPT_STATUS.md) records the
+publication boundary.
+
 ## Verification commands
 
 ```bash

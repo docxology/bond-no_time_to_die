@@ -12,9 +12,9 @@ src/no_time_to_die/  (the package)
    │     (bond-api-free, infra-free, no logic-hiding I/O)
    ├─ demo.py           canonical deterministic inputs + one shared run_demo() result
    ├─ mission.py        thin bond-api adapter — implements MissionProvider, registers gadgets
-   ├─ manuscript_variables.py   reads manuscript/config.yaml + demo.py → tokens, writes output/
+   ├─ manuscript_variables.py   reads docs/manuscript/config.yaml + demo.py → tokens, writes output/
    └─ figures/plots.py  deterministic matplotlib renders → output/figures/
-manuscript/  (config.yaml + prose sections + bibliography)
+docs/manuscript/  (config.yaml + prose sections + bibliography)
 tests/       (zero-mock, real-data; enforces ≥90% coverage on src/)
 ```
 
@@ -110,7 +110,7 @@ blast radius.
 - Importing `bond_api` from any domain module or from `demo.py`.
 - Any `infrastructure.*` import anywhere in this standalone tree.
 - Business logic (math, evidence) in `scripts/`.
-- Hardcoded metrics in `manuscript/*.md`.
+- Hardcoded metrics in `docs/manuscript/*.md`.
 - Changing the public shape of `MissionProvider` / `PROVIDER` /
   `GADGET_REGISTRY` — that breaks cross-package discovery.
 - Duplicating a demonstration constant instead of reading it from `demo.py`.
