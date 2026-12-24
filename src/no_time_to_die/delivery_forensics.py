@@ -259,6 +259,8 @@ def _run_mixture(
     single poison is reported as one, not as a zero-weight pair). Candidates
     iterate in sorted-library order, which keeps the choice deterministic.
     """
+    if not library:
+        return (), 0.0
     names = sorted(library)
     best: tuple[tuple[tuple[str, float], ...], float] | None = None
     for k in (1, 2):
@@ -272,6 +274,25 @@ def _run_mixture(
     # Output sorted by weight descending (ties alphabetically), so the primary
     # component is always first regardless of library iteration order.
     return tuple(sorted(best[0], key=lambda pair: (-pair[1], pair[0]))), best[1]
+
+
+def _validate_mixture_inputs(
+    unknown_spectrum: tuple[float, ...],
+    library: dict[str, tuple[float, ...]],
+) -> None:
+    """Validate a mixture-decomposition request shared by both entry points.
+
+    An empty library is a valid request with an empty answer, so it passes
+    through; every non-empty library imposes the all-or-nothing checks.
+    """
+    if not library:
+        return
+    if not unknown_spectrum:
+        raise ValueError("unknown_spectrum must be non-empty")
+    if all(x == 0 for x in unknown_spectrum):
+        raise ValueError("unknown_spectrum must not be the zero vector")
+    if any(len(ref) != len(unknown_spectrum) for ref in library.values()):
+        raise ValueError("unknown_spectrum length must match every library spectrum")
 
 
 def decompose_mixture(
@@ -293,14 +314,9 @@ def decompose_mixture(
             :func:`match_unknown`).
     """
     library = SPECTRUM_LIBRARY if library is None else library
+    _validate_mixture_inputs(unknown_spectrum, library)
     if not library:
         return ()
-    if not unknown_spectrum:
-        raise ValueError("unknown_spectrum must be non-empty")
-    if all(x == 0 for x in unknown_spectrum):
-        raise ValueError("unknown_spectrum must not be the zero vector")
-    if any(len(ref) != len(unknown_spectrum) for ref in library.values()):
-        raise ValueError("unknown_spectrum length must match every library spectrum")
     result, _ = _run_mixture(unknown_spectrum, library)
     return result
 
@@ -317,6 +333,7 @@ def mixture_analysis(
     the mission adapter, and manuscript tokens.
     """
     library = SPECTRUM_LIBRARY if library is None else library
+    _validate_mixture_inputs(unknown_spectrum, library)
     result, residual = _run_mixture(unknown_spectrum, library)
     weights = dict(result) if result else {}
     primary = result[0] if result else ("", 0.0)

@@ -31,7 +31,7 @@ reworded, and the value gate now fails on any rendered token shaped like a date
 or a clock time.
 
 All demonstration inputs are fixed constants in `src/no_time_to_die/demo.py` and
-`manuscript/config.yaml`; seed `{{HERACLES_SEED}}` is stable, though no code
+`config.yaml`; seed `{{HERACLES_SEED}}` is stable, though no code
 path draws from an RNG, so it currently governs nothing and is recorded for
 provenance only. The mission outcome carries a `Provenance` record with the
 package version, the seed, and a sha256 `input_hash` over the canonical inputs
@@ -60,7 +60,7 @@ shared demo result; none are hand-authored. Three gates protect this:
    control now deletes *every* key of a real demo result in turn and requires
    each deletion to surface as a named gate failure rather than as any other
    exception.
-2. The token cross-reference test scans `manuscript/[0-9]*.md` and fails if any
+2. The token cross-reference test scans `[0-9]*.md` and fails if any
    `{{`-delimited token is not produced by `generate_variables()`.
 3. `z_generate_manuscript_variables.py` fails in strict mode on any token left
    unresolved after substitution.
@@ -78,7 +78,9 @@ measurement.
 
 ## Verification commands
 
-From the package root:
+These gates run on every push and pull request in
+[`.github/workflows/ci.yml`](../../.github/workflows/ci.yml), the authoritative
+enforcement. From the package root:
 
 ```bash
 uv run pytest tests/ --cov=src --cov-fail-under=90

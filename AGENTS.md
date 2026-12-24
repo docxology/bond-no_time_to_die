@@ -26,7 +26,7 @@ package: **No Time to Die (2021)**, mission codename **HERACLES**.
 - Thin orchestrators in `scripts/`; business logic in `src/`.
 - No leftover exemplar lineage strings (see verification).
 - Type hints + docstrings; `ruff` + `mypy` clean on `src/` and `scripts/`.
-- Manuscript metrics injected from `manuscript/config.yaml` +
+- Manuscript metrics injected from `docs/manuscript/config.yaml` +
   `src/no_time_to_die/manuscript_variables.py` — never hand-authored in prose.
 
 ## Layer contract
@@ -39,7 +39,7 @@ package: **No Time to Die (2021)**, mission codename **HERACLES**.
 | `src/no_time_to_die/manuscript_variables.py` | Token hydration from config + demo |
 | `scripts/` | Thin CLIs: sys.path bootstrap + phase dispatch |
 
-See `manuscript/layer_contract.yaml` for the machine-readable copy.
+See `docs/manuscript/layer_contract.yaml` for the machine-readable copy.
 
 ## Protocol integration (bond-api)
 
@@ -62,6 +62,9 @@ verify it with `scripts/vendor.py --check`; never edit `vendor/` by hand.
    integration point in `TODO.md` — do not stall.
 
 ## Verification before done
+
+These gates run in CI via [`.github/workflows/ci.yml`](.github/workflows/ci.yml)
+on every push and pull request. Run the same set locally before submitting:
 
 ```bash
 uv run pytest tests/ --cov=src --cov-fail-under=90

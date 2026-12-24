@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+          python-version-file: ".python-version"
+      - name: Sync dependencies
+        run: uv sync --frozen --extra dev
+      - name: Tests and coverage
+        run: uv run pytest tests/ --cov=src --cov-fail-under=90
+      - name: Ruff check
+        run: uv run ruff check src/ scripts/ tests/
+      - name: Ruff format check
+        run: uv run ruff format --check src/ scripts/ tests/
+      - name: Mypy
+        run: uv run mypy src/ scripts/
+      - name: Vendored provenance
+        run: uv run python scripts/vendor.py --check
+      - name: Mock-free scan
+        run: |
+          if grep -rn --include='*.py' "unittest.mock\|MagicMock\|@patch\|create_autospec" tests/; then
+            echo "Mock framework usage found in tests/"
+            exit 1
+          fi
+      - name: Exemplar-lineage scan
+        run: |
+          if rg -n "template[_]code_project" . --glob '!uv.lock' --glob '!.git/**' --glob '!output/**'; then
+            echo "Exemplar lineage string found"
+            exit 1
+          fi

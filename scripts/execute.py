@@ -11,7 +11,7 @@ runs on one interpreter — the package's determinism contract holds end to end.
 from __future__ import annotations
 
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 # Bootstrap src/ so the film package imports from anywhere.
@@ -35,7 +35,7 @@ def _main() -> int:
     # Deterministic provenance: pin the clock. record_provenance_outcome calls
     # datetime.now(timezone.utc) *unless* BOTH started_at and now are supplied;
     # a real wall-clock read here would break byte-identity across runs.
-    pinned_now = datetime(2026, 8, 6, tzinfo=timezone.utc)
+    pinned_now = datetime(2026, 8, 6, tzinfo=UTC)
     started_at = "2026-08-06T00:00:00+00:00"
     record_provenance_outcome(
         mission_id="no_time_to_die",

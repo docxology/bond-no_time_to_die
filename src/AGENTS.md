@@ -16,7 +16,7 @@ single boundary crossing.
 | `demo.py` | Demo inputs the token layer and tests build on |
 | `figures/plots.py` | Deterministic figure rendering into `output/figures/` |
 | `mission.py` | The **only** module that imports `bond_api`; implements `MissionProvider` |
-| `manuscript_variables.py` | Token hydration from `manuscript/config.yaml` + the demo |
+| `manuscript_variables.py` | Token hydration from `docs/manuscript/config.yaml` + the demo |
 
 ## Rules
 
@@ -31,6 +31,6 @@ single boundary crossing.
   the sources, so a new import fails the gate rather than going unnoticed.
 - **Protocol types come from `bond_api.protocol` verbatim.** Do not invent a look-alike dataclass in
   `mission.py`.
-- **Manuscript metrics are injected, never typed twice.** They come from `manuscript/config.yaml`
+- **Manuscript metrics are injected, never typed twice.** They come from `docs/manuscript/config.yaml`
   through `manuscript_variables.py`; hand-authored prose figures are a defect.
 - **Type hints and docstrings throughout**; `ruff` and `mypy` are clean here.

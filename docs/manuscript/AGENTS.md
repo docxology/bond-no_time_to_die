@@ -1,4 +1,4 @@
-# manuscript/ — HERACLES (No Time to Die, 2021)
+# docs/manuscript/ — HERACLES (No Time to Die, 2021)
 
 Prose sections for the `no_time_to_die` film package. Numbered `NN_*.md` files
 are the only files hydrated by `src/no_time_to_die/manuscript_variables.py`:
