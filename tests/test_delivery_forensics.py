@@ -43,6 +43,12 @@ class TestDetectionConfidence:
     def test_zero_snr_low_confidence(self) -> None:
         assert detection_confidence(0.0, DEFAULT_LOD_SNR) < 0.05
 
+    def test_extreme_gaps_return_the_exact_limits(self) -> None:
+        """A LOD far above the signal must not overflow ``math.exp``, and a
+        signal far above the LOD must saturate at exactly 1.0."""
+        assert detection_confidence(0.0, 1000.0) == 0.0
+        assert detection_confidence(1000.0, DEFAULT_LOD_SNR) == 1.0
+
     def test_negative_snr_raises(self) -> None:
         with pytest.raises(ValueError):
             detection_confidence(-1.0, DEFAULT_LOD_SNR)
@@ -122,6 +128,13 @@ class TestCosineSimilarity:
     def test_zero_vector_raises(self) -> None:
         with pytest.raises(ValueError):
             cosine_similarity((0.0, 0.0), (1.0, 1.0))
+
+    def test_large_finite_vectors_do_not_overflow_the_norm(self) -> None:
+        """Squaring ``1e200`` directly overflows the norm to ``inf`` and
+        returns ``nan``; the scaled evaluation must preserve the cosine."""
+        assert cosine_similarity((1e200, 1e200), (1e200, 1e200)) == pytest.approx(1.0)
+        assert cosine_similarity((1e200, 0.0), (0.0, 1e200)) == pytest.approx(0.0)
+        assert cosine_similarity((1e200, 0.0), (-1e200, 0.0)) == pytest.approx(-1.0)
 
 
 class TestMatchUnknown:

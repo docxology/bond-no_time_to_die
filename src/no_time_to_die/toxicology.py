@@ -18,8 +18,12 @@ the prose, are the source of truth.
 from __future__ import annotations
 
 import math
+import sys
 from dataclasses import dataclass
 from typing import TypedDict
+
+#: Largest natural log of a finite float; above it ``math.exp`` overflows.
+_LOG_MAX_FLOAT = math.log(sys.float_info.max)
 
 __all__ = [
     "TOXIN_CATALOG",
@@ -77,9 +81,16 @@ def dose_for_fraction(fraction: float, ld50: float, hill: float) -> float:
 
     ``ld50 * (fraction / (1 - fraction))**(1/hill)``.
 
+    Evaluated in log space, so a target fraction close to 1 with a tiny Hill
+    coefficient cannot overflow the intermediate power. A dose that exceeds
+    the representable finite-float range raises ``ValueError`` rather than
+    returning ``inf`` silently; doses that underflow to ``0.0`` are the
+    documented limiting behaviour for a vanishing Hill coefficient.
+
     Raises:
-        ValueError: if ``fraction`` is not strictly within ``(0, 1)``, or the
-            LD50/Hill parameters are invalid.
+        ValueError: if ``fraction`` is not strictly within ``(0, 1)``, the
+            LD50/Hill parameters are invalid, or the resulting dose is not
+            representable as a finite float.
     """
     if not 0.0 < fraction < 1.0:
         raise ValueError("fraction must be strictly between 0 and 1")
@@ -87,7 +98,10 @@ def dose_for_fraction(fraction: float, ld50: float, hill: float) -> float:
         raise ValueError("ld50 must be > 0")
     if hill <= 0:
         raise ValueError("hill must be > 0")
-    return float(ld50 * (fraction / (1.0 - fraction)) ** (1.0 / hill))
+    log_dose = math.log(ld50) + math.log(fraction / (1.0 - fraction)) / hill
+    if not math.isfinite(log_dose) or log_dose > _LOG_MAX_FLOAT:
+        raise ValueError("dose_for_fraction exceeds the representable finite-float range")
+    return float(math.exp(log_dose))
 
 
 @dataclass(frozen=True)

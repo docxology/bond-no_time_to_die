@@ -52,10 +52,13 @@ def signal_to_noise(signal_peak: float, noise_rms: float) -> float:
 
 
 def detection_confidence(snr: float, lod_snr: float = DEFAULT_LOD_SNR) -> float:
-    """Logistic confidence (in ``(0, 1)``) that a trace of the given SNR is real.
+    """Logistic confidence (in ``[0, 1]``) that a trace of the given SNR is real.
 
     ``1 / (1 + exp(-(snr - lod_snr)))``: below the LOD SNR confidence falls
-    under half; infinitely strong signals approach 1.
+    under half; infinitely strong signals approach 1. The exponent is clamped
+    outside the finite ``exp`` range, so the exact limits ``1.0`` and ``0.0``
+    are returned instead of raising ``OverflowError`` for very large or very
+    small gaps between ``snr`` and ``lod_snr``.
 
     Raises:
         ValueError: if ``snr < 0`` or ``lod_snr <= 0``.
@@ -64,7 +67,12 @@ def detection_confidence(snr: float, lod_snr: float = DEFAULT_LOD_SNR) -> float:
         raise ValueError("snr must be >= 0")
     if lod_snr <= 0:
         raise ValueError("lod_snr must be > 0")
-    return 1.0 / (1.0 + math.exp(-(snr - lod_snr)))
+    gap = snr - lod_snr
+    if gap > 709.0:
+        return 1.0
+    if gap < -709.0:
+        return 0.0
+    return 1.0 / (1.0 + math.exp(-gap))
 
 
 def estimate_concentration(
@@ -120,7 +128,12 @@ def recovered_dose(
 
 
 def cosine_similarity(a: tuple[float, ...], b: tuple[float, ...]) -> float:
-    """Cosine similarity of two equal-length spectral vectors in [-1, 1].
+    """Cosine similarity of two equal-length finite spectral vectors in [-1, 1].
+
+    Each vector is first scaled by its largest absolute component, so finite
+    inputs far from unit scale (for example ``1e200``) cannot overflow the
+    squared norm to ``inf`` and collapse the result to ``nan``. The scale is
+    positive for every non-zero vector, so the quotient is unchanged.
 
     Raises:
         ValueError: if the vectors differ in length, are empty, or either is
@@ -128,11 +141,15 @@ def cosine_similarity(a: tuple[float, ...], b: tuple[float, ...]) -> float:
     """
     if not a or len(a) != len(b):
         raise ValueError("spectra must be equal-length and non-empty")
-    dot = sum(x * y for x, y in zip(a, b))
-    norm_a = math.sqrt(sum(x * x for x in a))
-    norm_b = math.sqrt(sum(y * y for y in b))
-    if norm_a == 0.0 or norm_b == 0.0:
+    scale_a = max(abs(x) for x in a)
+    scale_b = max(abs(y) for y in b)
+    if scale_a == 0.0 or scale_b == 0.0:
         raise ValueError("cosine_similarity is undefined for a zero vector")
+    scaled_a = [x / scale_a for x in a]
+    scaled_b = [y / scale_b for y in b]
+    dot = sum(x * y for x, y in zip(scaled_a, scaled_b))
+    norm_a = math.sqrt(sum(x * x for x in scaled_a))
+    norm_b = math.sqrt(sum(y * y for y in scaled_b))
     return dot / (norm_a * norm_b)
 
 

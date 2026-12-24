@@ -123,6 +123,15 @@ def exposure_scenario_report(
     margin of exposure is at least 1 and the risk quotient at most 1,
     otherwise ``"elevated risk"``.
 
+    Zero-exposure representation: when the absorbed dose is zero,
+    :func:`margin_of_exposure` is mathematically infinite. The report emits
+    ``None`` for ``margin_of_exposure`` in that case — the same undefined-ratio
+    sentinel :func:`no_time_to_die.antidote_screening.screen_report` uses —
+    rather than ``float("inf")``, so the dict always serializes as strict
+    RFC 8259 JSON (no ``Infinity`` or ``NaN`` literals). The helper itself
+    still returns the ``inf`` limit, and the verdict treats zero exposure as
+    acceptable.
+
     Raises:
         ValueError: if any pathway parameter is invalid (see the individual
             helpers).
@@ -136,7 +145,7 @@ def exposure_scenario_report(
     return {
         "absorbed_dose": absorbed,
         "cumulative_exposure": cumulative,
-        "margin_of_exposure": moe,
+        "margin_of_exposure": None if math.isinf(moe) else moe,
         "risk_quotient": rq,
         "verdict": verdict,
     }
