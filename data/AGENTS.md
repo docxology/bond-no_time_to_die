@@ -24,7 +24,7 @@ Schema v2.0.0 (preserve when editing — the test reads these fields):
 measurement. The `source` field is a label, and no entry carries a reference.
 Before v2.0.0 the five antidote `Ki` values were labelled "Published
 approximation" and left unflagged, which asserted a provenance that does not
-exist; see `manuscript/07_scope_and_related_work.md` for the withdrawal.
+exist; see `docs/manuscript/07_scope_and_related_work.md` for the withdrawal.
 
 Id naming is mechanical, because the test derives it: a module constant
 registers under its lowercased name (`DEMO_EXPOSURE_TIME` → `demo_exposure_time`),

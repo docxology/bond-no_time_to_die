@@ -1,5 +1,5 @@
-# manuscript/config.yaml.example — HERACLES copy-and-customize template
-# Copy to manuscript/config.yaml and adjust paper/film metadata.
+# docs/manuscript/config.yaml.example — HERACLES copy-and-customize template
+# Copy to config.yaml in this directory and adjust paper/film metadata.
 # The single source of truth for tokens consumed by
 # src/no_time_to_die/manuscript_variables.py::generate_variables().
 

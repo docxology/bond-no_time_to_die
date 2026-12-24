@@ -24,7 +24,7 @@ surfaces:
   - name: manuscript
     files:
       - src/no_time_to_die/manuscript_variables.py
-    rule: "Reads manuscript/config.yaml + demo.py; writes output/"
+    rule: "Reads config.yaml + demo.py; writes output/"
   - name: scripts
     files:
       - scripts/*

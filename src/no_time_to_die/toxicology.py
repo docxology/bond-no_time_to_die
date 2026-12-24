@@ -17,6 +17,7 @@ the prose, are the source of truth.
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from typing import TypedDict
 
@@ -58,13 +59,17 @@ def fraction_affected(dose: float, ld50: float, hill: float) -> float:
         raise ValueError("hill must be > 0")
     if dose == 0:
         return 0.0
-    # Overflow-free Hill form. ``dose**hill / (dose**hill + ld50**hill)``
-    # overflows to ``inf`` (and so reads ``nan`` = inf/inf) for a large enough
-    # ``dose`` and ``hill``; ``(ld50/dose)**hill -> 0`` as ``dose`` grows, so
-    # ``1 / (1 + (ld50/dose)**hill)`` never overflows and returns the correct
-    # limit 1.0 for arbitrarily large doses. The two forms are equal wherever
-    # neither overflows.
-    return float(1.0 / (1.0 + (ld50 / dose) ** hill))
+    # Overflow-free Hill form, evaluated in log space so neither tail can
+    # overflow. ``dose**hill / (dose**hill + ld50**hill)`` overflows for large
+    # doses, and ``(ld50 / dose) ** hill`` overflows for tiny positive doses;
+    # ``exp(hill * (log(ld50) - log(dose)))`` is clamped instead. The two tails
+    # return the exact limits 1.0 (large dose) and 0.0 (tiny dose).
+    log_ratio = hill * (math.log(ld50) - math.log(dose))
+    if log_ratio > 709.0:
+        return 0.0
+    if log_ratio < -709.0:
+        return 1.0
+    return float(1.0 / (1.0 + math.exp(log_ratio)))
 
 
 def dose_for_fraction(fraction: float, ld50: float, hill: float) -> float:

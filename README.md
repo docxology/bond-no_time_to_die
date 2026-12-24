@@ -85,6 +85,10 @@ uv run ruff check src/ scripts/ tests/ && uv run ruff format --check src/ script
 uv run mypy src/ scripts/
 ```
 
+The full gate set runs on every push and pull request in
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml), the repository's
+authoritative enforcement of these checks.
+
 ## Protocol integration
 
 - Both path dependencies are recorded copies inside this repository:

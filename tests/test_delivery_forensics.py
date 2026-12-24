@@ -223,6 +223,32 @@ class TestMixtureAnalysis:
         with pytest.raises(ValueError):
             mixture_analysis((1.0, 0.0), library={"a": (1.0,)})
 
+    def test_empty_library_returns_empty_report(self) -> None:
+        assert mixture_analysis((1.0, 0.0), library={}) == {
+            "components": {},
+            "primary": "",
+            "primary_weight": 0.0,
+            "secondary": None,
+            "secondary_weight": None,
+            "residual": 0.0,
+            "num_components": 0,
+        }
+
+    def test_shared_validation_messages(self) -> None:
+        cases = (
+            (((), None), "unknown_spectrum must be non-empty"),
+            (((0.0, 0.0), None), "unknown_spectrum must not be the zero vector"),
+            (
+                ((1.0, 0.0), {"a": (1.0,)}),
+                "unknown_spectrum length must match every library spectrum",
+            ),
+        )
+        for (spectrum, library), message in cases:
+            with pytest.raises(ValueError, match=message):
+                decompose_mixture(spectrum, library=library)
+            with pytest.raises(ValueError, match=message):
+                mixture_analysis(spectrum, library=library)
+
 
 class TestVesperTraceReport:
     def test_full_report(self) -> None:
