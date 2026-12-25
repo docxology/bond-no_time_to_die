@@ -27,7 +27,8 @@ Figures are Pandoc-crossref-referenced and rendered by
 
 ## Files
 
-- `config.yaml` — paper/film metadata and deterministic demo parameters.
+- `config.yaml` — paper/film metadata (demonstration inputs live in
+  `src/no_time_to_die/demo.py`).
 - `config.yaml.example` — copy-and-customize template.
 - `layer_contract.yaml` — project-local layer boundaries.
 - `references.bib` / `99_references.md` — bibliography (index-section + bib).

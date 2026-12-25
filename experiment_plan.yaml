@@ -43,4 +43,4 @@ baseline:
 
 ablation:
   - "Specificity=0 (no on-target) drives neutralization probability to 0"
-  - "Sub-LOD signal clamps recovered concentration to 0 (no false positive)"
+  - "Recovered concentration clamps to 0 below the calibration intercept b (not at the LOD): a sub-LOD signal above b still yields a positive concentration, so this is not a false-positive gate"

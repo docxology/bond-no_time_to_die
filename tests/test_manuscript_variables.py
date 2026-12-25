@@ -43,6 +43,19 @@ class TestLoadConfig:
         with pytest.raises(ValueError):
             load_manuscript_config(bad)
 
+    def test_config_carries_no_demo_block(self) -> None:
+        """Demonstration inputs have a single source of truth in ``demo.py``.
+
+        The config previously mirrored them in a ``demo`` block that
+        ``generate_variables()`` never read, so it could drift silently. Fail
+        if that duplicate ever returns.
+        """
+        assert "demo" not in load_manuscript_config()
+
+    def test_example_config_carries_no_demo_block(self) -> None:
+        example = _MANUSCRIPT / "config.yaml.example"
+        assert "demo" not in load_manuscript_config(example)
+
 
 class TestGenerateVariables:
     def test_expected_keys_present(self) -> None:

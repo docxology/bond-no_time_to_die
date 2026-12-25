@@ -11,9 +11,10 @@
 
 ## Deterministic demonstration parameters
 
-Canonical inputs live in `src/no_time_to_die/demo.py` and
-`config.yaml`. Every value below is a resolved token read from those
-constants at hydration time, so the table cannot drift from the code that runs:
+Canonical demonstration inputs live in `src/no_time_to_die/demo.py`;
+`config.yaml` carries only paper and film metadata. Every value below is a
+resolved token read from the `demo.py` constants at hydration time, so the table
+cannot drift from the code that runs:
 
 | Parameter | Value |
 | --- | --- |

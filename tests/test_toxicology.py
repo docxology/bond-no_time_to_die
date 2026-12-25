@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import math
+
 import pytest
 
 from no_time_to_die.toxicology import (
@@ -79,6 +81,23 @@ class TestDoseForFraction:
     def test_invalid_hill_raises(self) -> None:
         with pytest.raises(ValueError):
             dose_for_fraction(0.5, 10.0, -1.0)
+
+    def test_extreme_tiny_hill_overflow_raises_value_error(self) -> None:
+        """A vanishing Hill coefficient sends the dose beyond the finite float
+        range; it must raise a clear ValueError, not OverflowError or inf."""
+        with pytest.raises(ValueError, match="finite-float"):
+            dose_for_fraction(0.99, 1.0, 1e-300)
+        with pytest.raises(ValueError, match="finite-float"):
+            dose_for_fraction(0.9, 1.0, 1e-320)
+
+    def test_large_hill_stays_finite(self) -> None:
+        dose = dose_for_fraction(0.99, 1.0, 1e6)
+        assert math.isfinite(dose)
+        assert dose == pytest.approx(1.0, rel=1e-4)
+        assert dose_for_fraction(0.5, 10.0, 1e6) == pytest.approx(10.0)
+
+    def test_vanishing_dose_underflows_to_zero(self) -> None:
+        assert dose_for_fraction(0.1, 1.0, 1e-3) == 0.0
 
 
 class TestPlantToxin:

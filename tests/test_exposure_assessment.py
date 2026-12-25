@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import math
 
 import pytest
@@ -131,3 +132,29 @@ class TestExposureScenarioReport:
                 noael=0.5,
                 reference_dose=0.001,
             )
+
+    @pytest.mark.parametrize(
+        "zero_path",
+        ("concentration", "contact_rate", "duration", "absorption_fraction"),
+    )
+    def test_any_zero_absorption_path_is_strict_json(self, zero_path: str) -> None:
+        """A zero absorbed dose makes the margin of exposure infinite; the
+        report must encode that as ``None`` so it serializes as RFC 8259 JSON
+        with no ``Infinity``/``NaN`` literals."""
+        params: dict[str, float] = {
+            "concentration": 0.02,
+            "contact_rate": 0.5,
+            "duration": 30.0,
+            "absorption_fraction": 0.2,
+            "elimination_rate": 0.1,
+            "noael": 0.5,
+            "reference_dose": 0.001,
+        }
+        params[zero_path] = 0.0
+        report = exposure_scenario_report(**params)
+        assert report["absorbed_dose"] == 0.0
+        assert report["margin_of_exposure"] is None
+        assert report["risk_quotient"] == 0.0
+        assert report["verdict"] == "acceptable"
+        encoded = json.dumps(report, allow_nan=False)
+        assert json.loads(encoded) == report

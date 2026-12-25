@@ -30,8 +30,9 @@ consecutive runs demonstrably differed. The token was removed rather than
 reworded, and the value gate now fails on any rendered token shaped like a date
 or a clock time.
 
-All demonstration inputs are fixed constants in `src/no_time_to_die/demo.py` and
-`config.yaml`; seed `{{HERACLES_SEED}}` is stable, though no code
+All demonstration inputs are fixed constants in `src/no_time_to_die/demo.py`
+(the single source of truth; `config.yaml` carries paper/film metadata only);
+seed `{{HERACLES_SEED}}` is stable, though no code
 path draws from an RNG, so it currently governs nothing and is recorded for
 provenance only. The mission outcome carries a `Provenance` record with the
 package version, the seed, and a sha256 `input_hash` over the canonical inputs
