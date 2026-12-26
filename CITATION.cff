@@ -17,5 +17,6 @@ license: MIT
 message: If you use this software, please cite it using the metadata from this file.
 title: "No Time to Die: HERACLES — Special-Agent Mission Software"
 type: software
-version: 1.0.0
+version: "1.0.0"
 # PROJECT BOND working tree: no DOI, no repository-code.
+repository-code: "https://github.com/docxology/bond-no_time_to_die"

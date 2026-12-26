@@ -157,3 +157,7 @@ interpreter render byte-identical artifacts.
   constant, an orphaned entry, or a value edited on one side only.
 - `bond-api` / `bond-orchestrator` / `bond-utilities` — the BOND suite Layer
   1/3/0 building blocks this film binds to.
+
+## Repository standard
+
+- License: see [LICENSE](LICENSE).
