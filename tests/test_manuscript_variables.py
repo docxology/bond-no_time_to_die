@@ -2,7 +2,11 @@
 
 from __future__ import annotations
 
+import os
 import re
+import shutil
+import subprocess
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -174,6 +178,18 @@ class TestProseCrossReference:
         for resolved in out_dir.glob("[0-9][0-9]_*.md"):
             leftover = _TOKEN_RE.findall(resolved.read_text(encoding="utf-8"))
             assert not leftover, f"{resolved.name} has leftover tokens {leftover}"
+
+
+def test_config_lists_the_documented_sections_in_hydration_order(tmp_path: Path) -> None:
+    """Publication tools and the strict renderer must see the same manuscript."""
+    source = _MANUSCRIPT
+    guide = (source / "README.md").read_text(encoding="utf-8")
+    documented = re.findall(r"^\| `([0-9]{2}_[^`]+\.md)` \|", guide, re.MULTILINE)
+    assert documented
+    config = load_manuscript_config()
+    output, resolved = resolve_manuscript_tree(generate_variables(), output_dir=tmp_path)
+    assert config["files"] == documented == resolved
+    assert all((output / name).read_text(encoding="utf-8").strip() for name in resolved)
 
 
 class TestResolveTree:
@@ -363,3 +379,30 @@ class TestDemoCompletenessGate:
         del results["exposure"]["verdict"]
         variables = generate_variables(results=results, require_outputs=False)
         assert variables["HERACLES_EXPOSURE_VERDICT"] == "n/a"
+
+
+def test_source_check_rejects_unknown_tokens(tmp_path: Path) -> None:
+    """Validate real templates, then introduce an unknown token in a real section."""
+    source = _PKG / "docs" / "manuscript"
+    copy = shutil.copytree(source, tmp_path / "docs" / "manuscript")
+    checker = _PKG / ".github" / "scripts" / "check_manuscript.py"
+
+    def check() -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            [sys.executable, str(checker), "--root", str(tmp_path)],
+            env={**os.environ, "PYTHONPATH": str(_PKG / "src")},
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+
+    valid = check()
+    assert valid.returncode == 0, valid.stdout + valid.stderr
+    section = copy / "03_results.md"
+    original = section.read_text(encoding="utf-8")
+    assert "{{" in original
+    section.write_text(original + "\n{{UNKNOWN_RESULT}}\n", encoding="utf-8")
+    invalid = check()
+    assert invalid.returncode == 1
+    assert "manuscript.placeholders" in invalid.stderr
+    assert section.name in invalid.stdout

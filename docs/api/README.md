@@ -1,5 +1,6 @@
 # API reference — bond-no_time_to_die
 
-This directory documents the public API surface of bond-no_time_to_die: `no_time_to_die`.
-
-- [index.md](index.md) — module and entry-point index.
+The [API index](index.md) covers the domain modules, mission provider,
+script entry points and manuscript helpers. Update the index by hand
+when the public interface changes. The API index test checks links to the
+package and scripts and the presence of the five provider methods.

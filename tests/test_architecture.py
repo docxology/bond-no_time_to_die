@@ -266,3 +266,19 @@ class TestInventoryBinding:
         module = importlib.import_module(f"no_time_to_die.{stem}")
         assert hasattr(module, "fraction_affected")
         assert not hasattr(module, "not_a_real_function")
+
+
+def test_api_index_covers_modules_scripts_and_provider() -> None:
+    """Keep the reference tied to real files and the public mission phases."""
+    index = _PKG / "docs" / "api" / "index.md"
+    reference = index.read_text(encoding="utf-8")
+    targets = re.findall(r"\]\(([^)\s]+\.py)\)", reference)
+    links = {(index.parent / target).resolve() for target in targets}
+    modules = set(_source_files())
+    scripts = set((_PKG / "scripts").glob("*.py"))
+    assert modules and scripts
+    assert (modules | scripts) <= links
+    assert all(path.is_file() for path in links)
+    assert "MissionProvider" in reference
+    for phase in ("brief", "recon", "plan", "execute", "debrief"):
+        assert f"`{phase}(" in reference, phase
