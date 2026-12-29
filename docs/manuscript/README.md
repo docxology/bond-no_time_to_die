@@ -18,7 +18,10 @@ Prose and metadata for the `no_time_to_die` (HERACLES) film package. See
 | `07_scope_and_related_work.md` | Scope and related work |
 | `99_references.md` | References |
 
-Sidecars: `config.yaml` (paper identity and mission parameters),
+[`config.yaml`](config.yaml) records the paper identity and the ordered
+`files` list above. The demonstration inputs live in the package.
+
+Other sidecars include
 `config.yaml.example` (reference copy of the configurable surface),
 `layer_contract.yaml`, `references.bib`, `preamble.md`, `SYNTAX.md`, and
 `AGENTS.md`.
@@ -30,6 +33,12 @@ token-hydrated copies written by `scripts/z_generate_manuscript_variables.py`.
 It is git-ignored, regenerable output and never a source copy — edit the
 sections here, not there. This repository carries no `_template_resources/` or
 other fixture manuscript tree.
+
+## Validate the sources
+
+Run `uv run python .github/scripts/check_manuscript.py` from the repository
+root. It substitutes the generated values in memory, checks for unresolved
+placeholders and hashes the original section files.
 
 ## Render
 

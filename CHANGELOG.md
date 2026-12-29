@@ -6,6 +6,12 @@ All notable changes to `bond-no_time_to_die` are documented here. The format fol
 
 ## [Unreleased]
 
+### Fixed
+
+- Restored all nine manuscript sections to the publication list, removed
+  duplicate scaffolding and checked placeholders after token substitution.
+- Documented the domain modules, mission provider and command-line scripts.
+
 ## [1.0.0] - 2026-12-26
 
 ### Added
